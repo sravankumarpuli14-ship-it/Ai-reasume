@@ -1,0 +1,27 @@
+import './resume.css'
+
+const roles = ['Data analyst', 'Python developer', 'Machine learning engineer', 'Frontend developer', 'Product designer', 'Something else']
+
+export default function ResumeScreen({ job, setJob, experience, setExperience, experienceYears, setExperienceYears, questionsDone, setQuestionsDone, file, uploadFile, notice, setNotice, go, analyzed, setAnalyzed }) {
+  const ready = Boolean(job.trim() && experience && (experience === 'No experience yet' || experienceYears))
+  return <div className="resume-screen">
+    <header className="resume-screen-header"><a className="brand" href="#top" onClick={(e) => e.preventDefault()}><span className="brand-mark">r</span> reroute<span className="brand-dot">.</span></a><button onClick={() => go('signup')}>← &nbsp;Back</button><span>CAREER SETUP &nbsp;·&nbsp; 01 / 02</span></header>
+    <main className="resume-screen-main"><div className="resume-screen-progress"><i/><i className={questionsDone ? 'complete' : ''}/></div>
+      <div className="resume-screen-intro"><span className="resume-screen-kicker">A PLAN THAT FITS YOUR NEXT MOVE</span><h1>Let’s start with<br/><em>where you want to go.</em></h1><p>Tell us a little about the role you’re aiming for. We’ll use your answers and resume to map your strengths and the skills to build next.</p></div>
+      {!questionsDone ? <section className="resume-question-card"><div className="resume-question-head"><span>01</span><div><h2>Your career direction</h2><p>There are no wrong answers. You can update these later.</p></div></div>
+        <label className="resume-field">Which job are you looking for?<select value={roles.includes(job) ? job : 'Something else'} onChange={(e) => setJob(e.target.value)}>{roles.map((role) => <option key={role}>{role}</option>)}{!roles.includes(job) && <option value={job}>{job}</option>}</select></label>
+        {(job === 'Something else' || !roles.includes(job)) && <label className="resume-field">What role do you have in mind?<input value={job === 'Something else' ? '' : job} placeholder="e.g. UX researcher" onChange={(e) => setJob(e.target.value || 'Something else')} /></label>}
+        <fieldset className="resume-field"><legend>How much work experience do you have?</legend><div className="resume-choice-grid">{['No experience yet', 'Internship or projects', 'Working experience'].map((item) => <button type="button" key={item} className={experience === item ? 'selected' : ''} onClick={() => setExperience(item)}><span className="resume-radio"/>{item}</button>)}</div></fieldset>
+        {experience && experience !== 'No experience yet' && <label className="resume-field">About how many years?<select value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)}><option value="">Choose a range</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>6+ years</option></select></label>}
+        <button className="resume-primary" disabled={!ready} onClick={() => { setQuestionsDone(true); setNotice('') }}>Continue to resume upload <span>→</span></button><small className="resume-privacy">Your answers help us make the feedback relevant to your goal.</small>
+      </section> : <section className="resume-question-card upload-card"><div className="resume-question-head"><span>02</span><div><h2>Add your resume</h2><p>We’ll compare your experience with the requirements for <b>{job}</b>.</p></div></div>
+        <label className="resume-dropzone"><input type="file" accept=".pdf,.doc,.docx" onChange={uploadFile}/><span className="resume-upload-icon">↑</span><b>{file ? file.name : 'Choose a resume to upload'}</b><small>{file ? `${(file.size / 1024).toFixed(0)} KB · Ready for review` : 'Click to browse your files · PDF or DOCX · up to 10 MB'}</small><span className="resume-browse">Browse files</span></label>
+        <div className="resume-security"><span>⌑</span><p><b>Your resume stays yours.</b> It’s used to create personalized career guidance in this demo.</p></div>{notice && <p className="notice">{notice}</p>}
+        <button className="resume-primary" disabled={!file} onClick={() => { setAnalyzed(true); go('dashboard') }}>Analyze my resume <span>→</span></button>
+        {analyzed && <section className="resume-analysis"><div className="resume-analysis-heading"><span className="resume-screen-kicker">YOUR RESUME REVIEW</span><h2>Your {job} starting point</h2><p>Based on your current resume and career answers.</p></div><div className="resume-analysis-scores"><article><small>RESUME MATCH</small><b>78 <span>/ 100</span></b></article><article><small>ROLE READINESS</small><b>62 <span>%</span></b></article></div><h3>Skills to strengthen</h3><div className="resume-gap"><span>SQL and data querying</span><i><b style={{ width: '58%' }}/></i><strong>58%</strong></div><div className="resume-gap"><span>Data visualization</span><i><b style={{ width: '42%' }}/></i><strong>42%</strong></div><div className="resume-gap"><span>Statistics</span><i><b style={{ width: '35%' }}/></i><strong>35%</strong></div><p className="resume-analysis-note">Illustrative demo feedback. Personal scores require a connected resume parser and job matching service.</p></section>}
+        <button className="resume-back-step" onClick={() => setQuestionsDone(false)}>← Edit my answers</button>
+      </section>}
+      <div className="resume-screen-foot"><span>✦ &nbsp; Small steps. Real progress.</span><span>Step {questionsDone ? '2' : '1'} of 2</span></div>
+    </main>
+  </div>
+}
